@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Agenda Mahasiswa</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Halo, Salsa 👋</h1>
+        <p>Selamat datang di Agenda Digital Mahasiswa</p>
+    </header>
+
+    <main>
+
+        <!-- Form Tambah Jadwal -->
+        <section class="form-section">
+            <h2>Tambah Jadwal Kuliah</h2>
+
+            <form method="post" action="process.php">
+                <input type="hidden" name="add_jadwal" value="1">
+                <label>Nama Mata Kuliah:</label>
+                <input type="text" name="mataKuliah" required>
+
+                <label>Hari:</label>
+                <input type="text" name="hari" required>
+
+                <label>Jam Mulai:</label>
+                <input type="time" name="jamMulai" required>
+
+                <label>Jam Selesai:</label>
+                <input type="time" name="jamSelesai" required>
+
+                <label>Ruangan:</label>
+                <input type="text" name="ruangan" required>
+
+                <label>Dosen:</label>
+                <input type="text" name="dosen" required>
+
+                <label>Jumlah SKS:</label>
+                <input type="number" name="sks" min="1" max="6" required>
+
+                <button type="submit">Simpan Jadwal</button>
+            </form>
+        </section>
+
+        <!-- Tabel Jadwal -->
+        <section class="data-section">
+            <h2>Jadwal Kuliah</h2>
+            <table id="jadwalTable">
+                <thead>
+                    <tr>
+                        <th>Mata Kuliah</th>
+                        <th>Hari</th>
+                        <th>Jam Mulai</th>
+                        <th>Jam Selesai</th>
+                        <th>Ruangan</th>
+                        <th>Dosen</th>
+                        <th>SKS</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <p id="totalSKS"><strong>Jumlah SKS:</strong> 0</p>
+        </section>
+
+        <!-- Form Tambah Tugas -->
+        <section class="form-section">
+            <h2>Tambah Tugas</h2>
+
+            <form method="post" action="process.php">
+                <input type="hidden" name="add_tugas" value="1">
+                <input type="text" name="tugas" placeholder="Nama Tugas" required>
+
+                <label>Deadline:</label>
+                <input type="datetime-local" name="deadline" required>
+
+                <button type="submit">Simpan Tugas</button>
+            </form>
+        </section>
+
+        <!-- Daftar Tugas -->
+        <section class="data-section">
+            <h2>Daftar Tugas</h2>
+            <div id="alertDeadline"></div>
+
+            <table id="tugasTable">
+                <thead>
+                    <tr>
+                        <th>Judul</th>
+                        <th>Deadline</th>
+                        <th>Status</th>
+                        <th>Perbarui Status</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </section>
+    </main>
+
+<script>
+// Load data dari process.php
+fetch("process.php")
+    .then(res => res.json())
+    .then(data => renderData(data));
+
+// Render jadwal & tugas
+function renderData(data) {
+    const jadwalBody = document.querySelector("#jadwalTable tbody");
+    const tugasBody = document.querySelector("#tugasTable tbody");
+    const alertBox = document.getElementById("alertDeadline");
+
+    jadwalBody.innerHTML = "";
+    tugasBody.innerHTML = "";
+    alertBox.innerHTML = "";
+
+    let totalSKS = 0;
+
+    // Render jadwal
+    data.schedules.forEach((row, i) => {
+        totalSKS += parseInt(row.sks);
+
+        jadwalBody.innerHTML += `
+            <tr>
+                <td>${row.mata_kuliah}</td>
+                <td>${row.hari}</td>
+                <td>${row.jam_mulai}</td>
+                <td>${row.jam_selesai}</td>
+                <td>${row.ruangan}</td>
+                <td>${row.dosen}</td>
+                <td>${row.sks}</td>
+                <td>
+                    <form method="post" action="process.php">
+                        <button type="submit" name="hapus_jadwal" value="${i}" class="btn-hapus">
+                            Hapus
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        `;
+    });
+
+    document.getElementById("totalSKS").innerHTML = `<strong>Jumlah SKS:</strong> ${totalSKS}`;
+
+    // Render tugas
+    let now = new Date().getTime();
+
+    data.tasks.forEach((task, i) => {
+        let deadlineTs = new Date(task.deadline).getTime();
+
+        // Notif deadline < 24 jam
+        if (task.status === "Belum Selesai" && deadlineTs - now <= 86400000 && deadlineTs > now) {
+            alertBox.innerHTML += `
+                <div class="alert-deadline">
+                    ⚠️ <strong>${task.judul}</strong> - Deadline: ${task.deadline}
+                </div>
+            `;
+        }
+
+        tugasBody.innerHTML += `
+            <tr>
+                <td>${task.judul}</td>
+                <td>${task.deadline}</td>
+                <td>${task.status}</td>
+                <td>
+                    <form method="post" action="process.php">
+                        ${
+                            task.status === "Belum Selesai"
+                            ? `<button name="selesai" value="${i}" class="btn-status selesai">Selesai</button>`
+                            : `<button name="batalkan" value="${i}" class="btn-status batal">Batalkan</button>`
+                        }
+                    </form>
+                </td>
+            </tr>
+        `;
+    });
+}
+</script>
+
+</body>
+</html>

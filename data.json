@@ -1,0 +1,43 @@
+{
+    "schedules": [
+        {
+            "mata_kuliah": "Pengembangan Aplikasi Web",
+            "hari": "Senin",
+            "jam_mulai": "13:00",
+            "jam_selesai": "15:00",
+            "ruangan": "F3.2",
+            "dosen": "Rizal Setya Perdana, S.Kom., M.Kom., Ph.D.",
+            "sks": 4
+        },
+        {
+            "mata_kuliah": "Jaringan Komputer",
+            "hari": "Rabu",
+            "jam_mulai": "08:00",
+            "jam_selesai": "10:30",
+            "ruangan": "F4.3",
+            "dosen": "Dr. Andi Prasetyo, S.Kom., M.T.",
+            "sks": 5
+        },
+        {
+            "mata_kuliah": "Pengembangan Aplikasi Web",
+            "hari": "Senin",
+            "jam_mulai": "13:00",
+            "jam_selesai": "14:00",
+            "ruangan": "F3.2",
+            "dosen": "Rizal Setya Perdana, S.Kom., M.Kom., Ph.D.",
+            "sks": 4
+        }
+    ],
+    "tasks": [
+        {
+            "judul": "Aplikasi Sederhana Mencatat Jadwal Kuliah",
+            "deadline": "2025-09-23T23:59",
+            "status": "Selesai"
+        },
+        {
+            "judul": "Praktikum Jaringan komputer",
+            "deadline": "2025-09-20T23:59",
+            "status": "Belum Selesai"
+        }
+    ]
+}
